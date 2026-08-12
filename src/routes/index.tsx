@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { LegalFooter } from "@/components/LegalFooter";
+import { useBackRedirect } from "@/hooks/useBackRedirect";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const navigate = useNavigate();
+  useBackRedirect();
 
   return (
     <div className="flex min-h-screen flex-col bg-background">

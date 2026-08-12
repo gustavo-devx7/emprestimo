@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 
 import { LegalFooter } from "@/components/LegalFooter";
+import { useBackRedirect } from "@/hooks/useBackRedirect";
 import { createPixCharge, getPixStatus, type PixCharge } from "@/lib/pix.functions";
 import { captureTracking } from "@/lib/tracking";
 
@@ -47,6 +48,7 @@ function maskPhone(value: string) {
 }
 
 function Pagamento() {
+  useBackRedirect();
   const generate = useServerFn(createPixCharge);
   const checkStatus = useServerFn(getPixStatus);
 

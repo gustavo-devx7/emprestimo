@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { LegalFooter } from "@/components/LegalFooter";
+import { useBackRedirect } from "@/hooks/useBackRedirect";
 import { captureTracking, trackingSearch } from "@/lib/tracking";
 
 export const Route = createFileRoute("/oferta")({
@@ -59,6 +60,7 @@ const faq = [
 function Oferta() {
   const navigate = useNavigate();
   const [open, setOpen] = useState<number | null>(null);
+  useBackRedirect();
   const goToPayment = () => {
     const search = trackingSearch(captureTracking(window.location.search));
     navigate({ to: "/pagamento", search: search ? `?${search}` : undefined });

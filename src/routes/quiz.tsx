@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { LegalFooter } from "@/components/LegalFooter";
 import { Stepper } from "@/components/Stepper";
+import { useBackRedirect } from "@/hooks/useBackRedirect";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
@@ -55,6 +56,7 @@ const questions: Question[] = [
 
 function Quiz() {
   const navigate = useNavigate();
+  useBackRedirect();
   const [step, setStep] = useState(1);
   const [, setAnswers] = useState<Record<string, string>>({});
 
