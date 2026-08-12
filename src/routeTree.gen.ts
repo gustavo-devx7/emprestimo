@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EntregavelRouteImport } from './routes/entregavel'
 import { Route as OfertaRouteImport } from './routes/oferta'
 import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as Back1IndexRouteImport } from './routes/back1/index'
 import { Route as ApiPublicPixWebhookRouteImport } from './routes/api/public/pix/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntregavelRoute = EntregavelRouteImport.update({
+  id: '/entregavel',
+  path: '/entregavel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfertaRoute = OfertaRouteImport.update({
@@ -35,6 +42,11 @@ const QuizRoute = QuizRouteImport.update({
   path: '/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Back1IndexRoute = Back1IndexRouteImport.update({
+  id: '/back1/',
+  path: '/back1/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPixWebhookRoute = ApiPublicPixWebhookRouteImport.update({
   id: '/api/public/pix/webhook',
   path: '/api/public/pix/webhook',
@@ -43,46 +55,69 @@ const ApiPublicPixWebhookRoute = ApiPublicPixWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/entregavel': typeof EntregavelRoute
   '/oferta': typeof OfertaRoute
   '/pagamento': typeof PagamentoRoute
   '/quiz': typeof QuizRoute
+  '/back1/': typeof Back1IndexRoute
   '/api/public/pix/webhook': typeof ApiPublicPixWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/entregavel': typeof EntregavelRoute
   '/oferta': typeof OfertaRoute
   '/pagamento': typeof PagamentoRoute
   '/quiz': typeof QuizRoute
+  '/back1': typeof Back1IndexRoute
   '/api/public/pix/webhook': typeof ApiPublicPixWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/entregavel': typeof EntregavelRoute
   '/oferta': typeof OfertaRoute
   '/pagamento': typeof PagamentoRoute
   '/quiz': typeof QuizRoute
+  '/back1/': typeof Back1IndexRoute
   '/api/public/pix/webhook': typeof ApiPublicPixWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/oferta' | '/pagamento' | '/quiz' | '/api/public/pix/webhook'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/oferta' | '/pagamento' | '/quiz' | '/api/public/pix/webhook'
-  id:
-    | '__root__'
     | '/'
+    | '/entregavel'
     | '/oferta'
     | '/pagamento'
     | '/quiz'
+    | '/back1/'
+    | '/api/public/pix/webhook'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/entregavel'
+    | '/oferta'
+    | '/pagamento'
+    | '/quiz'
+    | '/back1'
+    | '/api/public/pix/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/entregavel'
+    | '/oferta'
+    | '/pagamento'
+    | '/quiz'
+    | '/back1/'
     | '/api/public/pix/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EntregavelRoute: typeof EntregavelRoute
   OfertaRoute: typeof OfertaRoute
   PagamentoRoute: typeof PagamentoRoute
   QuizRoute: typeof QuizRoute
+  Back1IndexRoute: typeof Back1IndexRoute
   ApiPublicPixWebhookRoute: typeof ApiPublicPixWebhookRoute
 }
 
@@ -93,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entregavel': {
+      id: '/entregavel'
+      path: '/entregavel'
+      fullPath: '/entregavel'
+      preLoaderRoute: typeof EntregavelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oferta': {
@@ -116,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/back1/': {
+      id: '/back1/'
+      path: '/back1'
+      fullPath: '/back1/'
+      preLoaderRoute: typeof Back1IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pix/webhook': {
       id: '/api/public/pix/webhook'
       path: '/api/public/pix/webhook'
@@ -128,9 +177,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EntregavelRoute: EntregavelRoute,
   OfertaRoute: OfertaRoute,
   PagamentoRoute: PagamentoRoute,
   QuizRoute: QuizRoute,
+  Back1IndexRoute: Back1IndexRoute,
   ApiPublicPixWebhookRoute: ApiPublicPixWebhookRoute,
 }
 export const routeTree = rootRouteImport
