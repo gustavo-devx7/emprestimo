@@ -114,12 +114,47 @@ function Pagamento() {
 
             <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
               {[
-                { key: "name", label: "Nome completo", type: "text", placeholder: "João da Silva", maxLength: 80, inputMode: undefined, mask: undefined },
-                { key: "email", label: "E-mail", type: "email", placeholder: "voce@email.com", maxLength: 120, inputMode: undefined, mask: undefined },
-                { key: "document", label: "CPF", type: "text", placeholder: "000.000.000-00", maxLength: 14, inputMode: "numeric" as const, mask: maskCPF },
-                { key: "phone", label: "Telefone com DDD", type: "tel", placeholder: "(11) 99999-9999", maxLength: 15, inputMode: "tel" as const, mask: maskPhone },
+                {
+                  key: "name",
+                  label: "Nome completo",
+                  type: "text",
+                  placeholder: "João da Silva",
+                  maxLength: 80,
+                  inputMode: undefined,
+                  mask: undefined,
+                },
+                {
+                  key: "email",
+                  label: "E-mail",
+                  type: "email",
+                  placeholder: "voce@email.com",
+                  maxLength: 120,
+                  inputMode: undefined,
+                  mask: undefined,
+                },
+                {
+                  key: "document",
+                  label: "CPF",
+                  type: "text",
+                  placeholder: "000.000.000-00",
+                  maxLength: 14,
+                  inputMode: "numeric" as const,
+                  mask: maskCPF,
+                },
+                {
+                  key: "phone",
+                  label: "Telefone com DDD",
+                  type: "tel",
+                  placeholder: "(11) 99999-9999",
+                  maxLength: 15,
+                  inputMode: "tel" as const,
+                  mask: maskPhone,
+                },
               ].map((field) => (
-                <label key={field.key} className="flex flex-col gap-2 text-sm font-semibold text-foreground">
+                <label
+                  key={field.key}
+                  className="flex flex-col gap-2 text-sm font-semibold text-foreground"
+                >
                   {field.label}
                   <input
                     required
@@ -137,7 +172,6 @@ function Pagamento() {
                   />
                 </label>
               ))}
-
 
               {error && <p className="text-sm font-semibold text-destructive">{error}</p>}
 
@@ -175,7 +209,6 @@ function Pagamento() {
                     </div>
                   </div>
                 )}
-
 
                 <p className="mt-8 text-sm font-semibold text-foreground">PIX copia e cola</p>
                 <p className="mt-2 break-all rounded-lg border border-border bg-muted/50 p-4 text-xs text-muted-foreground">

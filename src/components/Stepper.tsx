@@ -17,10 +17,7 @@ export function Stepper({ current, total = 6 }: { current: number; total?: numbe
             </div>
             {n < total && (
               <div
-                className={[
-                  "h-1 w-full",
-                  n < current ? "bg-brand-navy" : "bg-step-idle",
-                ].join(" ")}
+                className={["h-1 w-full", n < current ? "bg-brand-navy" : "bg-step-idle"].join(" ")}
               />
             )}
           </div>

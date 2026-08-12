@@ -9,10 +9,7 @@ function env(name: string) {
   return String(process.env[name] ?? "").trim();
 }
 
-async function fetchWithTimeout(
-  url: string,
-  init: RequestInit & { timeoutMs?: number } = {},
-) {
+async function fetchWithTimeout(url: string, init: RequestInit & { timeoutMs?: number } = {}) {
   const { timeoutMs = 15000, ...rest } = init;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -52,16 +49,30 @@ async function notifyUtmify(input: {
     approvedDate: input.status === "paid" ? utmifyDate() : null,
     refundedAt: null,
     customer: { ...input.customer, country: "BR" },
-    products: [{
-      id: env("UTMIFY_PRODUCT_ID") || env("PIX_PRODUCT_HASH") || "emprestimo",
-      name: env("UTMIFY_PRODUCT_NAME") || env("PIX_PRODUCT_DESCRIPTION") || "Taxa de adesão",
-      planId: null,
-      planName: null,
-      quantity: 1,
-      priceInCents: input.amount,
-    }],
-    trackingParameters: { src: input.tracking?.src ?? null, sck: input.tracking?.sck ?? null, utm_source: input.tracking?.utm_source ?? null, utm_medium: input.tracking?.utm_medium ?? null, utm_campaign: input.tracking?.utm_campaign ?? null, utm_content: input.tracking?.utm_content ?? null, utm_term: input.tracking?.utm_term ?? null },
-    commission: { totalPriceInCents: input.amount, gatewayFeeInCents: 0, userCommissionInCents: input.amount },
+    products: [
+      {
+        id: env("UTMIFY_PRODUCT_ID") || env("PIX_PRODUCT_HASH") || "emprestimo",
+        name: env("UTMIFY_PRODUCT_NAME") || env("PIX_PRODUCT_DESCRIPTION") || "Taxa de adesão",
+        planId: null,
+        planName: null,
+        quantity: 1,
+        priceInCents: input.amount,
+      },
+    ],
+    trackingParameters: {
+      src: input.tracking?.src ?? null,
+      sck: input.tracking?.sck ?? null,
+      utm_source: input.tracking?.utm_source ?? null,
+      utm_medium: input.tracking?.utm_medium ?? null,
+      utm_campaign: input.tracking?.utm_campaign ?? null,
+      utm_content: input.tracking?.utm_content ?? null,
+      utm_term: input.tracking?.utm_term ?? null,
+    },
+    commission: {
+      totalPriceInCents: input.amount,
+      gatewayFeeInCents: 0,
+      userCommissionInCents: input.amount,
+    },
     isTest: isUtmifyTest(input.tracking ?? {}),
   };
 
@@ -72,13 +83,19 @@ async function notifyUtmify(input: {
       body: JSON.stringify(body),
       timeoutMs: 15000,
     });
-    if (!response.ok) console.error(`Utmify notification failed [${response.status}]: ${await response.text()}`);
+    if (!response.ok)
+      console.error(`Utmify notification failed [${response.status}]: ${await response.text()}`);
   } catch (error) {
     console.error("Utmify notification error", error);
   }
 }
 
-type TrackingInput = Partial<Record<"src" | "sck" | "utm_source" | "utm_medium" | "utm_campaign" | "utm_content" | "utm_term", string>>;
+type TrackingInput = Partial<
+  Record<
+    "src" | "sck" | "utm_source" | "utm_medium" | "utm_campaign" | "utm_content" | "utm_term",
+    string
+  >
+>;
 
 type CustomerInput = {
   name: string;
@@ -91,7 +108,9 @@ function onlyDigits(value: string) {
   return value.replace(/\D/g, "");
 }
 
-function validateCustomer(input: CustomerInput & { tracking?: TrackingInput }): CustomerInput & { tracking?: TrackingInput } {
+function validateCustomer(
+  input: CustomerInput & { tracking?: TrackingInput },
+): CustomerInput & { tracking?: TrackingInput } {
   const name = String(input?.name ?? "").trim();
   const email = String(input?.email ?? "").trim();
   const document = onlyDigits(String(input?.document ?? ""));
@@ -102,9 +121,14 @@ function validateCustomer(input: CustomerInput & { tracking?: TrackingInput }): 
     throw new Error("Informe um e-mail válido.");
   if (document.length !== 11 && document.length !== 14)
     throw new Error("Informe um CPF ou CNPJ válido.");
-  if (phone.length < 10 || phone.length > 13) throw new Error("Informe um telefone válido com DDD.");
+  if (phone.length < 10 || phone.length > 13)
+    throw new Error("Informe um telefone válido com DDD.");
 
-  const tracking = Object.fromEntries(Object.entries(input?.tracking ?? {}).filter(([, value]) => typeof value === "string" && value.length <= 200));
+  const tracking = Object.fromEntries(
+    Object.entries(input?.tracking ?? {}).filter(
+      ([, value]) => typeof value === "string" && value.length <= 200,
+    ),
+  );
   return { name, email, document, phone, ...(Object.keys(tracking).length ? { tracking } : {}) };
 }
 
@@ -167,13 +191,28 @@ export const createPixCharge = createServerFn({ method: "POST" })
       qr_code?: string;
       qr_code_base64?: string;
       pix?: { code?: string; qr_code?: string; qrCode?: string };
-      data?: { transaction_id?: number | string; id?: number | string; qr_code?: string; pix?: { code?: string } };
+      data?: {
+        transaction_id?: number | string;
+        id?: number | string;
+        qr_code?: string;
+        pix?: { code?: string };
+      };
       amount?: number;
       expires_at?: string;
     };
 
-    const transactionId = payload.transaction_id ?? payload.transactionId ?? payload.id ?? payload.data?.transaction_id ?? payload.data?.id;
-    const qrCode = payload.qr_code ?? payload.pix?.code ?? payload.pix?.qr_code ?? payload.pix?.qrCode ?? payload.data?.qr_code;
+    const transactionId =
+      payload.transaction_id ??
+      payload.transactionId ??
+      payload.id ??
+      payload.data?.transaction_id ??
+      payload.data?.id;
+    const qrCode =
+      payload.qr_code ??
+      payload.pix?.code ??
+      payload.pix?.qr_code ??
+      payload.pix?.qrCode ??
+      payload.data?.qr_code;
     if (!transactionId || !qrCode) {
       console.error(`FlevoPay transaction without qr_code: ${text}`);
       throw new Error("Não foi possível gerar o PIX agora. Tente novamente.");
@@ -181,7 +220,13 @@ export const createPixCharge = createServerFn({ method: "POST" })
 
     // Fire-and-forget: a notificação de rastreamento (Utmify) NÃO deve bloquear
     // a resposta do QR Code ao usuário. Ela roda em segundo plano.
-    void notifyUtmify({ orderId: String(transactionId), status: "waiting_payment", customer, amount: payload.amount ?? amount, tracking }).catch((error) => {
+    void notifyUtmify({
+      orderId: String(transactionId),
+      status: "waiting_payment",
+      customer,
+      amount: payload.amount ?? amount,
+      tracking,
+    }).catch((error) => {
       console.error("Utmify notification (background) failed", error);
     });
 
