@@ -38,7 +38,10 @@ async function notifyUtmify(input: {
   tracking?: TrackingInput;
 }) {
   const token = env("UTMIFY_API_TOKEN");
-  if (!token) return;
+  if (!token) {
+    console.error("Utmify notification skipped: UTMIFY_API_TOKEN is not configured");
+    return;
+  }
 
   const body = {
     orderId: input.orderId,
@@ -85,6 +88,7 @@ async function notifyUtmify(input: {
     });
     if (!response.ok)
       console.error(`Utmify notification failed [${response.status}]: ${await response.text()}`);
+    else console.info(`Utmify notification sent: order=${input.orderId} status=${input.status}`);
   } catch (error) {
     console.error("Utmify notification error", error);
   }
@@ -218,16 +222,14 @@ export const createPixCharge = createServerFn({ method: "POST" })
       throw new Error("Não foi possível gerar o PIX agora. Tente novamente.");
     }
 
-    // Fire-and-forget: a notificação de rastreamento (Utmify) NÃO deve bloquear
-    // a resposta do QR Code ao usuário. Ela roda em segundo plano.
-    void notifyUtmify({
+    // Em uma função serverless, um fire-and-forget pode ser interrompido assim
+    // que a resposta do QR Code é enviada. Aguarde o registro na UTMify.
+    await notifyUtmify({
       orderId: String(transactionId),
       status: "waiting_payment",
       customer,
       amount: payload.amount ?? amount,
       tracking,
-    }).catch((error) => {
-      console.error("Utmify notification (background) failed", error);
     });
 
     return {
