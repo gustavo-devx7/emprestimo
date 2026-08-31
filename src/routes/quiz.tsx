@@ -65,7 +65,7 @@ function Quiz() {
 
   const [ctaReady, setCtaReady] = useState(false);
   const handleVideoTimeUpdate = useCallback((currentTime: number) => {
-    setCtaReady(currentTime >= 46);
+    setCtaReady(currentTime >= 156); /* delay vsl */
   }, []);
 
   useEffect(() => {
