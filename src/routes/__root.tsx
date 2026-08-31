@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { captureTracking, trackingSearch } from "../lib/tracking";
+import { captureTracking, isSyntheticTestValue, trackingSearch } from "../lib/tracking";
 
 function NotFoundComponent() {
   return (
@@ -146,7 +146,10 @@ function RootComponent() {
 
   useEffect(() => {
     const tracking = captureTracking(location.search);
-    if (!location.search && Object.keys(tracking).length) {
+    const hasSyntheticTestParams = Array.from(new URLSearchParams(location.search).values()).some(
+      isSyntheticTestValue,
+    );
+    if (hasSyntheticTestParams || (!location.search && Object.keys(tracking).length)) {
       const search = trackingSearch(tracking);
       window.history.replaceState(null, "", `${location.pathname}?${search}${location.hash}`);
     }

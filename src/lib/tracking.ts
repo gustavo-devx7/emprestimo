@@ -12,6 +12,13 @@ export type Tracking = Partial<Record<(typeof TRACKING_KEYS)[number], string>>;
 
 const STORAGE_KEY = "emprestimo:tracking";
 
+export function isSyntheticTestValue(value: unknown) {
+  return (
+    typeof value === "string" &&
+    (value.toLowerCase().includes("testeutms") || value.toLowerCase().includes("usespixel"))
+  );
+}
+
 export function trackingFromSearch(search: string): Tracking {
   const params = new URLSearchParams(search);
   return Object.fromEntries(
@@ -32,7 +39,7 @@ export function readStoredTracking(): Tracking {
     // storage, otherwise a later real visit can be reported as a test sale.
     return Object.fromEntries(
       Object.entries(value).filter(
-        ([, entry]) => typeof entry === "string" && !entry.includes("TesteUtms"),
+        ([, entry]) => typeof entry === "string" && !isSyntheticTestValue(entry),
       ),
     );
   } catch {
@@ -43,9 +50,15 @@ export function readStoredTracking(): Tracking {
 export function captureTracking(search: string): Tracking {
   if (typeof window === "undefined") return {};
   const current = trackingFromSearch(search);
-  const tracking = { ...readStoredTracking(), ...current };
-  const hasTestTracking = Object.values(current).some((value) => value.includes("TesteUtms"));
-  if (Object.keys(current).length && !hasTestTracking) {
+  const hasTestTracking = Object.values(current).some(isSyntheticTestValue);
+  const cleanCurrent = hasTestTracking
+    ? {}
+    : Object.fromEntries(
+        Object.entries(current).filter(([, value]) => !isSyntheticTestValue(value)),
+      );
+  const tracking = { ...readStoredTracking(), ...cleanCurrent };
+
+  if (Object.keys(cleanCurrent).length && !hasTestTracking) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tracking));
   } else if (hasTestTracking) {
     window.localStorage.removeItem(STORAGE_KEY);
