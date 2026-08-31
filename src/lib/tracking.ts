@@ -26,7 +26,15 @@ export function readStoredTracking(): Tracking {
   if (typeof window === "undefined") return {};
   try {
     const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null");
-    return value && typeof value === "object" ? value : {};
+    if (!value || typeof value !== "object") return {};
+
+    // Test links from UTMify contain `TesteUtms`. Never keep those values in
+    // storage, otherwise a later real visit can be reported as a test sale.
+    return Object.fromEntries(
+      Object.entries(value).filter(
+        ([, entry]) => typeof entry === "string" && !entry.includes("TesteUtms"),
+      ),
+    );
   } catch {
     return {};
   }
@@ -36,8 +44,11 @@ export function captureTracking(search: string): Tracking {
   if (typeof window === "undefined") return {};
   const current = trackingFromSearch(search);
   const tracking = { ...readStoredTracking(), ...current };
-  if (Object.keys(current).length) {
+  const hasTestTracking = Object.values(current).some((value) => value.includes("TesteUtms"));
+  if (Object.keys(current).length && !hasTestTracking) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tracking));
+  } else if (hasTestTracking) {
+    window.localStorage.removeItem(STORAGE_KEY);
   }
   return tracking;
 }

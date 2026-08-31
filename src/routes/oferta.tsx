@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { LegalFooter } from "@/components/LegalFooter";
@@ -58,12 +58,14 @@ const faq = [
 ];
 
 function Oferta() {
-  const navigate = useNavigate();
   const [open, setOpen] = useState<number | null>(null);
   useBackRedirect();
   const goToPayment = () => {
     const search = trackingSearch(captureTracking(window.location.search));
-    navigate({ to: "/pagamento", search: search ? `?${search}` : undefined });
+    // TanStack Router expects `search` as an object. Passing the serialized
+    // query string here makes it treat each character as a numeric field
+    // (`?0=%3F&1=u&2=t...`). Use a normal URL navigation for this string.
+    window.location.assign(`/pagamento${search ? `?${search}` : ""}`);
   };
 
   return (
